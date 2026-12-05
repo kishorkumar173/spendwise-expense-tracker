@@ -1,0 +1,19 @@
+{
+  "name": "smart-expense-tracker",
+  "version": "2.0.0",
+  "private": true,
+  "description": "SpendWise — Advanced Full-Stack Smart Expense Tracker, Multi-Currency Cashflow Analytics & Budget PWA",
+  "scripts": {
+    "dev:api": "npm --prefix apps/api run dev",
+    "dev:web": "npm --prefix apps/web run dev",
+    "build:api": "npm --prefix apps/api run build",
+    "build:web": "npm --prefix apps/web run build",
+    "test:api": "npm --prefix apps/api test",
+    "test:web": "npm --prefix apps/web test",
+    "prisma:generate": "npm --prefix apps/api run prisma:generate",
+    "prisma:push": "npm --prefix apps/api run prisma:push",
+    "prisma:seed": "npm --prefix apps/api run prisma:seed",
+    "docker:up": "docker compose up --build -d",
+    "docker:down": "docker compose down"
+  }
+}

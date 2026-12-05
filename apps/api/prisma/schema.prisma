@@ -1,0 +1,136 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum CategoryType {
+  EXPENSE
+  INCOME
+}
+
+enum AccountType {
+  BANK
+  CARD
+  CASH
+  WALLET
+}
+
+model User {
+  id            String          @id @default(cuid())
+  email         String          @unique
+  password      String
+  name          String?
+  currency      String          @default("INR")
+  createdAt     DateTime        @default(now())
+  accounts      Account[]
+  categories    Category[]
+  txns          Transaction[]
+  budgets       Budget[]
+  recurring     RecurringRule[]
+  notifications Notification[]
+  categoryRules CategoryRule[]
+}
+
+model Account {
+  id        String        @id @default(cuid())
+  userId    String
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  type      AccountType   @default(BANK)
+  currency  String        @default("INR")
+  balance   Decimal       @default(0)
+  createdAt DateTime      @default(now())
+  txns      Transaction[]
+}
+
+model Category {
+  id        String        @id @default(cuid())
+  name      String
+  type      CategoryType
+  icon      String?
+  color     String?
+  userId    String
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  txns      Transaction[]
+  budgets   Budget[]
+  rules     CategoryRule[]
+}
+
+model Transaction {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accountId   String?
+  account     Account?  @relation(fields: [accountId], references: [id], onDelete: SetNull)
+  amount      Decimal
+  currency    String
+  amountBase  Decimal
+  fxRateUsed  Decimal   @default(1)
+  type        CategoryType @default(EXPENSE)
+  description String?
+  merchant    String?
+  categoryId  String?
+  category    Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  date        DateTime
+  source      String    @default("manual")
+  recurringId String?
+  tags        String[]  @default([])
+  createdAt   DateTime  @default(now())
+}
+
+model Budget {
+  id             String    @id @default(cuid())
+  userId         String
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  categoryId     String?
+  category       Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  period         String    @default("monthly")
+  amount         Decimal
+  currency       String    @default("INR")
+  alertThreshold Int       @default(80)
+  startOn        DateTime
+  createdAt      DateTime  @default(now())
+}
+
+model RecurringRule {
+  id          String       @id @default(cuid())
+  userId      String
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pattern     String
+  amount      Decimal
+  currency    String       @default("INR")
+  type        CategoryType @default(EXPENSE)
+  categoryId  String?
+  accountId   String?
+  description String?
+  nextRun     DateTime
+  lastRun     DateTime?
+  active      Boolean      @default(true)
+  createdAt   DateTime     @default(now())
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  message   String
+  severity  String   @default("info")
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model CategoryRule {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  keyword    String
+  categoryId String
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  priority   Int      @default(10)
+  createdAt  DateTime @default(now())
+}
